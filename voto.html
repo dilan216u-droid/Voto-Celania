@@ -1,0 +1,343 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONPE - Sistema de Voto Electrónico (Segunda Vuelta Celania)</title>
+    <style>
+        :root {
+            --onpe-blue: #003366;
+            --onpe-gray: #f4f4f4;
+            --border-color: #000000;
+            
+            /* Colores Partidos */
+            --color-adl: #1e40af;
+            --color-frenova: #4ade80;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ced4da;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Contenedor Oficial de la Cédula Estilo ONPE */
+        .cedula-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border: 3px solid var(--border-color);
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            padding: 15px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Encabezado Institucional */
+        .cedula-header {
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .cedula-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            font-weight: bold;
+        }
+
+        .cedula-header h3 {
+            margin: 4px 0 0 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: #333;
+        }
+
+        .instrucciones {
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        /* Opciones de la Papeleta (Filas) */
+        .opcion-fila {
+            display: grid;
+            grid-template-columns: 1fr 80px 80px;
+            border: 2px solid var(--border-color);
+            margin-bottom: 12px;
+            height: 110px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            background-color: #fff;
+            transition: background-color 0.2s;
+        }
+
+        .opcion-fila:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Columna 1: Nombre y Datos del Partido */
+        .partido-datos {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 2px solid var(--border-color);
+        }
+
+        .partido-organizacion {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .partido-candidato {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 4px;
+            color: #000;
+        }
+
+        /* Columna 2: Recuadro del Símbolo */
+        .partido-simbolo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 2px solid var(--border-color);
+            background-color: #fff;
+            position: relative;
+        }
+
+        /* Marcación gráfica del logotipo simulado */
+        .logo-placeholder {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: white;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* Columna 3: Recuadro de la Fotografía del Candidato */
+        .partido-foto {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e2e8f0;
+            position: relative;
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* El famoso Marcado de la "X" Electoral Peruana */
+        .marca-voto {
+            display: none;
+            position: absolute;
+            font-size: 5.5rem;
+            color: rgba(0, 0, 0, 0.85);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 100;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Cuando la fila está seleccionada, dibuja la X en ambos recuadros */
+        .opcion-fila.seleccionada .partido-simbolo .marca-voto,
+        .opcion-fila.seleccionada .partido-foto .marca-voto {
+            display: block;
+        }
+
+        /* Botón de Envío de Cédula */
+        .btn-enviar {
+            width: 100%;
+            background-color: var(--onpe-blue);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-enviar:hover {
+            background-color: #002244;
+        }
+
+        /* Interfaz de Confirmación Post-Voto (Oculta al inicio) */
+        .modal-confirmacion {
+            display: none;
+            background-color: #ffffff;
+            border: 2px solid var(--onpe-blue);
+            border-radius: 8px;
+            padding: 20px;
+            width: 100%;
+            max-width: 410px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .success-icon {
+            color: #22c55e;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .hash-seguridad {
+            background: #f1f5f9;
+            font-family: monospace;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #334155;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CÉDULA DE SUFRAGIO -->
+    <div class="cedula-container" id="papeleta">
+        
+        <div class="cedula-header">
+            <h2>OFICINA NACIONAL DE PROCESOS ELECTORALES</h2>
+            <h3>Cédula de Sufragio - Segunda Vuelta Presidencial</h3>
+        </div>
+
+        <div class="instrucciones">
+            Marque con una cruz (+) o una aspa (x) dentro del recuadro del símbolo o de la fotografía de su preferencia
+        </div>
+
+        <form id="form-voto" onsubmit="procesarVoto(event)">
+            
+            <!-- OPCIÓN 1: FRENOVA -->
+            <div class="opcion-fila" onclick="seleccionarOpcion(this, 'FRENOVA')">
+                <div class="partido-datos">
+                    <div class="partido-organizacion">Frente de Renovación Nacional</div>
+                    <div class="partido-candidato">Carmen Polo</div>
+                </div>
+                <div class="partido-simbolo">
+                    <div class="logo-placeholder" style="background-color: var(--color-frenova); color: #000;">FN</div>
+                    <div class="marca-voto">X</div>
+                </div>
+                <div class="partido-foto">
+                    <span>[ FOTO ]</span>
+                    <div class="marca-voto">X</div>
+                </div>
+            </div>
+
+            <!-- OPCIÓN 2: ADL -->
+            <div class="opcion-fila" onclick="seleccionarOpcion(this, 'ADL')">
+                <div class="partido-datos">
+                    <div class="partido-organizacion">Acción por la Democracia y Libertad</div>
+                    <div class="partido-candidato">Sebastián Piñera</div>
+                </div>
+                <div class="partido-simbolo">
+                    <div class="logo-placeholder" style="background-color: var(--color-adl);">ADL</div>
+                    <div class="marca-voto">X</div>
+                </div>
+                <div class="partido-foto">
+                    <span>[ FOTO ]</span>
+                    <div class="marca-voto">X</div>
+                </div>
+            </div>
+
+            <input type="hidden" id="voto-seleccionado" value="">
+            <button type="submit" class="btn-enviar">Depositar Voto</button>
+        </form>
+
+    </div>
+
+    <!-- ACTA DE VERIFICACIÓN DE PRUEBA -->
+    <div class="modal-confirmacion" id="comprobante">
+        <div class="success-icon">✓</div>
+        <h3 style="margin: 0; color: var(--onpe-blue);">VOTO REGISTRADO EXITOSAMENTE</h3>
+        <p style="font-size: 0.9rem; color: #475569; margin: 10px 0;">Su sufragio simulado ha sido procesado por el sistema de auditoría electoral.</p>
+        
+        <div style="text-align: left; font-size: 0.85rem; padding: 10px 0;">
+            <strong>Jurisdicción:</strong> Distrito Exterior / Nacional<br>
+            <strong>Estado del Token:</strong> <span style="color: #22c55e; font-weight:bold;">VALIDADO (TEST_MODE)</span>
+        </div>
+
+        <div class="hash-seguridad" id="codigo-encriptado">
+            SHA256-ONPE::...
+        </div>
+        
+        <button class="btn-enviar" style="background-color: #475569; margin-top: 15px;" onclick="reiniciarPapeleta()">Volver a votar (Prueba)</button>
+    </div>
+
+    <script>
+        // Maneja la selección visual aplicando la cruz/aspa encima del partido
+        function seleccionarOpcion(elemento, partido) {
+            // Quitar selección previa de cualquier otra fila
+            document.querySelectorAll('.opcion-fila').forEach(fila => {
+                fila.classList.remove('seleccionada');
+            });
+
+            // Seleccionar la fila actual
+            elemento.classList.add('seleccionada');
+            
+            // Guardar el valor en el input oculto
+            document.getElementById('voto-seleccionado').value = partido;
+        }
+
+        // Simulación del procesamiento del voto
+        function procesarVoto(event) {
+            event.preventDefault();
+            
+            const seleccion = document.getElementById('voto-seleccionado').value;
+            
+            if (!seleccion) {
+                alert("Por favor, seleccione un candidato marcando sobre su recuadro.");
+                return;
+            }
+
+            // Ocultar la papeleta simulando la inserción en la urna
+            document.getElementById('papeleta').style.display = 'none';
+            
+            // Generar un hash aleatorio de comprobación para darle seriedad visual profesional
+            const randomHash = "ONPE-CELANIA-" + Math.random().toString(36).substring(2, 10).toUpperCase() + "-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+            document.getElementById('codigo-encriptado').innerText = "HASH DE AUDITORÍA: " + randomHash;
+            
+            // Mostrar interfaz de éxito
+            document.getElementById('comprobante').style.display = 'block';
+        }
+
+        // Permite resetear la prueba sin recargar la web completa
+        function reiniciarPapeleta() {
+            document.getElementById('comprobante').style.display = 'none';
+            document.getElementById('papeleta').style.display = 'block';
+            document.getElementById('form-voto').reset();
+            document.querySelectorAll('.opcion-fila').forEach(fila => {
+                fila.classList.remove('seleccionada');
+            });
+            document.getElementById('voto-seleccionado').value = "";
+        }
+    </script>
+</body>
+</html>
